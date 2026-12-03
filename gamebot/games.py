@@ -265,7 +265,56 @@ class Plotwords(Game):
         return Result(self.key, number, f"#{number}", int(used), f"{used}/{total}")
 
 
-GAMES: list[Game] = [MapTap(), Framed(), TimeGuessr(), ColorDaily(), Episode(), Plotwords()]
+class Krillion(Game):
+    """Krillion #133 🦐 / 225 / 🐟🐟🫧🐟🫧🏮🐟 — seven prompts, rarer answers score more (max 700).
+    Searched, not anchored: people paste it with stray characters in front, or twice."""
+
+    key = "krillion"
+    name = "Krillion"
+    emoji = "🦐"
+    url = "https://krillion.io"
+    higher_is_better = True
+
+    _share = re.compile(r"Krillion\s+#\s*([\d,]+)[^\n]*\n\s*([\d,]+)\s*$", re.M | re.I)
+
+    def parse(self, text: str, today: date) -> Result | None:
+        m = self._share.search(text)
+        if not m:
+            return None
+        number, score = m.group(1).replace(",", ""), int(m.group(2).replace(",", ""))
+        return Result(self.key, number, f"#{number}", score, str(score))
+
+    def detail(self, raw: str) -> str:
+        m = self._share.search(raw)
+        grid = m and re.match(r"\s*([^\sA-Za-z0-9]+)", raw[m.end():])
+        return grid.group(1) if grid else ""
+
+
+class Noillirk(Game):
+    """Noillirk 🎈 The Daily Climb · No. 68 · 7,363m / 🟦🟥🟩… — Krillion's sibling; higher climb wins."""
+
+    key = "noillirk"
+    name = "Noillirk"
+    emoji = "🎈"
+    url = "https://playdaily.org/noillirk"
+    higher_is_better = True
+
+    _share = re.compile(r"Noillirk\b[^\n]*?No\.\s*([\d,]+)\s*·\s*([\d,]+)\s*m\b", re.I)
+
+    def parse(self, text: str, today: date) -> Result | None:
+        m = self._share.search(text)
+        if not m:
+            return None
+        number, score = m.group(1).replace(",", ""), int(m.group(2).replace(",", ""))
+        return Result(self.key, number, f"#{number}", score, f"{score:,}m")
+
+    def detail(self, raw: str) -> str:
+        m = self._share.search(raw)
+        grid = m and re.search(r"[🟥🟧🟨🟩🟦🟪⬛⬜]+", raw[m.end():])
+        return grid.group(0) if grid else ""
+
+
+GAMES: list[Game] = [MapTap(), Framed(), TimeGuessr(), ColorDaily(), Episode(), Plotwords(), Krillion(), Noillirk()]
 GAMES_BY_KEY = {g.key: g for g in GAMES}
 
 

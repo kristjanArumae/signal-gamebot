@@ -1,6 +1,6 @@
 # signal-gamebot
 
-A Signal group bot that tracks daily-game scores (MapTap, Framed, TimeGuessr, Color Daily, Plotwords, weekly Episode; others via AI)
+A Signal group bot that tracks daily-game scores (MapTap, Framed, TimeGuessr, Color Daily, Plotwords, Krillion, Noillirk, weekly Episode; others via AI)
 and posts leaderboards.
 
 - Paste a result in the group → bot reacts ✅ (🤖 if the AI read it, 🔁 if you already submitted that
@@ -15,7 +15,7 @@ and posts leaderboards.
   with many plays it's essentially your real average. Ties break on daily wins. Anything else starting with `!` gets ❓; a valid `!lb` with nothing to show gets 🤷.
 - `!lb best` (combines with a game and period) lists the **top 3 single scores**, all time by default,
   with the rounds or grid behind each. One person can hold several spots; ties go to the first poster.
-  Only for point games (MapTap, TimeGuessr, Color Daily, and learned higher-is-better games): Framed,
+  Only for point games (MapTap, TimeGuessr, Color Daily, Krillion, Noillirk, and learned higher-is-better games): Framed,
   Episode and Plotwords would be many-way ties.
 
 ## Bot account

@@ -543,7 +543,9 @@ def test_games_command(setup):
         "🛒 Costcodle — https://costcodle.com\n"
         "📺 Episode — https://episode.wtf\n"
         "🎬 Framed — https://framed.wtf\n"
+        "🦐 Krillion — https://krillion.io\n"
         "🗺️ MapTap — https://maptap.gg\n"
+        "🎈 Noillirk — https://playdaily.org/noillirk\n"
         "📝 Plotwords — https://plotwords.com/daily\n"
         "🌍 TimeGuessr — https://timeguessr.com/play?mode=daily"
     )  # games learned only in other groups aren't listed

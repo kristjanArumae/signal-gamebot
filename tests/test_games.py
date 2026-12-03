@@ -121,3 +121,19 @@ def test_record_details():
     assert TimeGuessr().detail(tg) == "9,858 · 9,993"
     color = "Color Daily — Oct 14\nDay 9\n46.75/50 🟨🟩🟩🟨🟩\nhttps://dialed.gg/color?d=1&s=46.75"
     assert ColorDaily().detail(color) == "🟨🟩🟩🟨🟩"
+
+
+def test_krillion():
+    text = "Krillion #133 🦐\n225\n\n🐟🐟🫧🐟🫧🏮🐟"
+    assert parse_any(text, TODAY) == Result("krillion", "133", "#133", 225, "225")
+    assert parse_any("x" + text, TODAY).score == 225  # stray character in front
+    from gamebot.games import Krillion
+    assert Krillion().detail(text + text) == "🐟🐟🫧🐟🫧🏮🐟"  # pasted twice
+
+
+def test_noillirk():
+    text = ("Noillirk 🎈 The Daily Climb · No. 68 · 7,363m\n\n🟦🟥🟩🟨🟨🟨🟥\n\n"
+            "Climb today's prompts: https://playdaily.org/noillirk")
+    assert parse_any(text, TODAY) == Result("noillirk", "68", "#68", 7363, "7,363m")
+    from gamebot.games import Noillirk
+    assert Noillirk().detail(text) == "🟦🟥🟩🟨🟨🟨🟥"

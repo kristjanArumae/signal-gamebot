@@ -18,14 +18,16 @@ def reparse(store: Store, apply: bool) -> None:
     AI was handling). Oldest first, so if two rows collapse into one puzzle the first post wins."""
     tz = ZoneInfo(os.environ.get("TIMEZONE", "America/New_York"))
     rows = store.db.execute(
-        "SELECT rowid, group_id, game, puzzle, player_id, score, display, raw, received_at "
+        "SELECT rowid, group_id, game, puzzle, puzzle_label, player_id, score, display, raw, received_at "
         "FROM submissions ORDER BY received_at").fetchall()
     changed = removed = 0
-    for rowid, group_id, game, puzzle, player_id, score, display, raw, at in rows:
+    for rowid, group_id, game, puzzle, label, player_id, score, display, raw, at in rows:
         result = parse_any(raw, datetime.fromisoformat(at).astimezone(tz).date())
-        if not result or (result.game, result.puzzle, result.score, result.display) == (game, puzzle, score, display):
+        if not result or (result.game, result.puzzle, result.puzzle_label, result.score, result.display) == (
+                game, puzzle, label, score, display):
             continue
-        print(f"{game} {puzzle} {display!r} -> {result.game} {result.puzzle} {result.display!r}")
+        print(f"{game} {puzzle} {label!r} {display!r} -> "
+              f"{result.game} {result.puzzle} {result.puzzle_label!r} {result.display!r}")
         if not apply:
             continue
         try:
