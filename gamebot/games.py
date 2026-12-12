@@ -291,7 +291,11 @@ class Krillion(Game):
 
 
 class Noillirk(Game):
-    """Noillirk 🎈 The Daily Climb · No. 68 · 7,363m / 🟦🟥🟩… — Krillion's sibling; higher climb wins."""
+    """Noillirk 🎈 The Daily Climb · No. 68 · 7,363m / 🟦🟥🟩… — Krillion's sibling; higher climb wins.
+
+    From 10,000m up the game switches to whole kilometres ("11 km"); those are stored as metres
+    (11000) so they rank above any metre score, and shown the way the game shows them.
+    """
 
     key = "noillirk"
     name = "Noillirk"
@@ -299,14 +303,16 @@ class Noillirk(Game):
     url = "https://playdaily.org/noillirk"
     higher_is_better = True
 
-    _share = re.compile(r"Noillirk\b[^\n]*?No\.\s*([\d,]+)\s*·\s*([\d,]+)\s*m\b", re.I)
+    _share = re.compile(r"Noillirk\b[^\n]*?No\.\s*([\d,]+)\s*·\s*([\d,.]+)\s*(km|m)\b", re.I)
 
     def parse(self, text: str, today: date) -> Result | None:
         m = self._share.search(text)
         if not m:
             return None
-        number, score = m.group(1).replace(",", ""), int(m.group(2).replace(",", ""))
-        return Result(self.key, number, f"#{number}", score, f"{score:,}m")
+        number, amount, unit = m.group(1).replace(",", ""), float(m.group(2).replace(",", "")), m.group(3).lower()
+        if unit == "km":
+            return Result(self.key, number, f"#{number}", round(amount * 1000), f"{amount:g} km")
+        return Result(self.key, number, f"#{number}", round(amount), f"{round(amount):,}m")
 
     def detail(self, raw: str) -> str:
         m = self._share.search(raw)

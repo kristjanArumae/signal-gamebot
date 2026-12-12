@@ -137,3 +137,13 @@ def test_noillirk():
     assert parse_any(text, TODAY) == Result("noillirk", "68", "#68", 7363, "7,363m")
     from gamebot.games import Noillirk
     assert Noillirk().detail(text) == "🟦🟥🟩🟨🟨🟨🟥"
+
+
+def test_noillirk_kilometres():
+    # From 10,000m up the game reports whole kilometres; they must outrank any metre score.
+    text = ("Noillirk 🎈 The Daily Climb · No. 76 · 11 km\n\n🟨🟨🟨🟨🟨🟥🟥\n\n"
+            "Climb today's prompts: https://playdaily.org/noillirk")
+    assert parse_any(text, TODAY) == Result("noillirk", "76", "#76", 11000, "11 km")
+    from gamebot.games import Noillirk
+    assert Noillirk().detail(text) == "🟨🟨🟨🟨🟨🟥🟥"
+    assert parse_any(text.replace("11 km", "10.5 km"), TODAY).score == 10500
