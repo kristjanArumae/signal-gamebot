@@ -12,9 +12,16 @@ from .store import Store
 log = logging.getLogger("gamebot")
 
 
-async def scheduler(bot: GameBot, client: SignalClient) -> None:
+IDENTITY_CHECK_EVERY = 20  # scheduler rounds (30s each): every 10 minutes
+
+
+async def scheduler(bot: GameBot, client: SignalClient, alert_to: str) -> None:
+    rounds = 0
     while True:
         try:
+            if alert_to and rounds % IDENTITY_CHECK_EVERY == 0:
+                await bot.alert_untrusted(await client.untrusted_identities(), alert_to)
+            rounds += 1
             await bot.tick()
             for group in await client.sync_groups():
                 # Record each group's name so its data can be told apart (e.g. a test group vs the real one).
@@ -52,7 +59,10 @@ async def main() -> None:
         post_hour=int(os.environ.get("POST_HOUR", "18")),
         llm=llm,
     )
-    asyncio.create_task(scheduler(bot, client))
+    alert_to = os.environ.get("ALERT_TO", "").strip()  # owner's Signal number or uuid, for problems
+    if not alert_to:
+        log.warning("ALERT_TO is not set; problems like an untrusted contact won't be reported")
+    asyncio.create_task(scheduler(bot, client, alert_to))
     async for envelope in client.envelopes():
         try:
             await bot.handle_envelope(envelope)

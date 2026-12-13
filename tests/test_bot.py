@@ -624,3 +624,29 @@ def test_episode_is_weekly(setup):
     clock.advance(hours=7)  # Sunday 6pm
     run(bot.tick())
     assert messenger.sent[-1] == "📺 Episode — #215\n🥇 Joe — 2/10\n🥈 Brittanie — 9/10\n🥉 Kelsey — 10/10"
+
+
+def test_untrusted_identity_alerts_owner_once_per_key():
+    from gamebot.bot import GameBot
+    from gamebot.games import parse_any
+
+    class DMs:
+        def __init__(self):
+            self.sent = []
+
+        async def send(self, to, text):
+            self.sent.append((to, text))
+
+    dms = DMs()
+    store = Store(":memory:")
+    bot = GameBot(store, dms, clock=lambda: datetime(2026, 10, 5, 14, tzinfo=timezone.utc))
+    now = datetime(2026, 10, 5, 14, tzinfo=timezone.utc)
+    store.add(GID, parse_any(maptap(5, 900), now.date()), "uuid-Hugh", "Hugh", maptap(5, 900), now, now)
+
+    run = asyncio.run
+    run(bot.alert_untrusted([{"uuid": "uuid-Hugh", "added": "1"}], "owner"))
+    run(bot.alert_untrusted([{"uuid": "uuid-Hugh", "added": "1"}], "owner"))   # same key: no repeat
+    assert len(dms.sent) == 1 and dms.sent[0][0] == "owner" and "Hugh's Signal safety number" in dms.sent[0][1]
+    run(bot.alert_untrusted([{"uuid": "uuid-Hugh", "added": "2"}], "owner"))   # changed again
+    run(bot.alert_untrusted([{"uuid": "uuid-new", "added": "1"}], "owner"))    # never posted a score
+    assert len(dms.sent) == 3 and "A contact's" in dms.sent[2][1]

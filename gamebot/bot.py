@@ -75,6 +75,9 @@ DAYS_PER_BUDGET_MONTH = 30  # daily cap = monthly budget / 30, so one busy day c
 EVERYONE_IN = "🔓 Everyone's played — spoilers are fair game!"
 DM_REPLY_EVERY = timedelta(days=1)  # per person
 DM_REPLIES_PER_HOUR = 20  # across everyone
+UNTRUSTED_ALERT = ("⚠️ Scorebot: {name}'s Signal safety number changed (new phone or reinstall?), "
+                   "so I can't read their messages and their scores aren't being tracked. "
+                   "Trust the new key on the server to fix it.")
 DM_REPLY = "👋 I'm Scorebot. Add me to a group and paste your daily game results there. Send !help in the group for details."
 
 
@@ -142,6 +145,18 @@ class GameBot:
                 and self._everyone_in(group_id, result.game, result.puzzle)):
             await self.post_final(PuzzleRef(group_id, result.game, result.puzzle, result.puzzle_label),
                                   everyone_in=True)
+
+    async def alert_untrusted(self, untrusted: list[dict], alert_to: str) -> None:
+        """DM the owner once per changed key: an untrusted contact's messages fail to decrypt
+        and never reach the bot, so nothing else would notice they've gone quiet."""
+        for ident in untrusted:
+            key = f"identity_alerted:{ident['uuid']}"
+            if self.store.get_meta(key) == ident["added"]:
+                continue
+            name = self.store.name_of(ident["uuid"]) or "A contact"
+            log.warning("untrusted identity: %s", name)
+            await self.messenger.send(alert_to, UNTRUSTED_ALERT.format(name=name))
+            self.store.set_meta(key, ident["added"])
 
     async def _reply_to_dm(self, sender: str | None) -> None:
         """Replying shares the bot's profile, which lets that person add it straight to a group

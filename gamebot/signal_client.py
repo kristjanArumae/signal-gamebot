@@ -57,6 +57,16 @@ class SignalClient:
         if resp.is_error:
             log.error("react failed: %s %s", resp.status_code, resp.text)
 
+    async def untrusted_identities(self) -> list[dict]:
+        """Contacts whose safety number changed (new phone, reinstall). signal-cli won't decrypt
+        their messages until the new key is trusted, so the bot silently stops seeing them."""
+        resp = await self.http.get(f"/v1/identities/{self.number}")
+        if resp.is_error:
+            log.warning("listing identities failed: %s %s", resp.status_code, resp.text)
+            return []
+        return [{"uuid": i.get("uuid") or i.get("number"), "added": str(i.get("added"))}
+                for i in resp.json() or [] if i.get("status") == "UNTRUSTED"]
+
     async def sync_groups(self) -> list[dict]:
         """List the bot's groups, joining any it has been invited to but not yet joined."""
         resp = await self.http.get(f"/v1/groups/{self.number}")

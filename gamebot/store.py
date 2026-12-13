@@ -209,6 +209,12 @@ class Store:
                                (group_id,))
         return dict(rows.fetchall())
 
+    def name_of(self, player_id: str) -> str | None:
+        row = self.db.execute(
+            "SELECT player_name FROM submissions WHERE player_id=? ORDER BY received_at DESC LIMIT 1",
+            (player_id,)).fetchone()
+        return row[0] if row else None
+
     def games_played(self, group_id: str) -> set[str]:
         rows = self.db.execute("SELECT DISTINCT game FROM submissions WHERE group_id = ?", (group_id,))
         return {row[0] for row in rows}
